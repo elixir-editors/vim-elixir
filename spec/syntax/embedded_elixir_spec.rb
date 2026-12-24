@@ -52,6 +52,17 @@ describe 'Embedded Live Elixir syntax' do
   end
 end
 
+describe 'Embedded HEEx syntax' do
+  it 'elixir' do
+    expect('<%= if true do %>').to include_heelixir_syntax('elixirKeyword', 'if')
+    expect('<p>{@foo}</p>').to include_heelixir_syntax('elixirVariable', 'foo')
+  end
+
+  it 'comment' do
+    expect('<%!-- foo bar baz --%>').to include_heelixir_syntax('eelixirComment', 'foo')
+  end
+end
+
 describe 'Embedded Surface syntax' do
   it 'elixir' do
     expect('{{ @foo }}').to include_surface_syntax('elixirVariable', 'foo')
