@@ -282,6 +282,7 @@ Vimrunner::RSpec.configure do |config|
         Vimrunner.start_gvim
       end
     VIM.add_plugin(File.expand_path('..', __dir__))
+    VIM.command("set runtimepath+=#{File.expand_path('../after', __dir__)}")
     cmd = ':filetype off<CR>'
     cmd += ':filetype plugin indent on<CR>'
     cmd += ':autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o<CR>' # disable automatic comment continuation

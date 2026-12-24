@@ -58,7 +58,7 @@ VIM_INSTALL_DIR=~/.vim/pack/$VIM_PLUGIN_NAME/start/$VIM_PLUGIN_NAME
 mkdir -p $VIM_INSTALL_DIR
 
 echo "Installing plugin in the ${VIM_INSTALL_DIR} directory"
-for DIR in autoload compiler ftdetect ftplugin indent syntax
+for DIR in after autoload compiler ftdetect ftplugin indent syntax
 do
   cp -R $DIR $VIM_INSTALL_DIR
 done
