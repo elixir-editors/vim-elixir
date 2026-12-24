@@ -98,7 +98,7 @@ bin/test 'with_test.vim Test_case_4$'  # run a single test
 
 Tests are `Test_*` functions in `test/**/*_test.vim`, using the assertions in `test/helpers.vim`. Rename a function to `Xtest_*` to skip it.
 
-Indentation should match `mix format`. `bin/check_format` (needs Elixir) fails if the code in an indentation test isn't what `mix format` produces. We don't follow `mix format` when it joins or removes lines: indentation has to work for the layout as written. A test containing the comment `" mix format: skip` is left out of the check, for those layouts and for snippets that are deliberately not valid Elixir.
+Indentation should match `mix format`. `bin/check_format` (needs Elixir) fails if `mix format` would indent the code in an indentation test differently. Tests where it changes anything else, such as adding parentheses or joining lines, aren't compared: indentation has to work for the code as written. A test containing the comment `" mix format: skip` is left out of the check, for those layouts and for snippets that are deliberately not valid Elixir.
 
 GitHub Actions runs the suite with Vim and Neovim, and `bin/check_format`, on pull requests and pushes to `master`.
 
