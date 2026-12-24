@@ -22,7 +22,7 @@ jobs:
           - editor: nvim
             package: neovim
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install ${{ matrix.editor }}
         run: sudo apt-get update && sudo apt-get install -y ${{ matrix.package }}
       - name: Show version
@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: erlef/setup-beam@v1
         with:
           otp-version: "29"
