@@ -1,6 +1,6 @@
 # vim-elixir
 
-[![Build Status](https://travis-ci.org/elixir-editors/vim-elixir.svg?branch=master)](https://travis-ci.org/elixir-editors/vim-elixir)
+[![Tests](https://github.com/elixir-editors/vim-elixir/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/elixir-editors/vim-elixir/actions/workflows/test.yml)
 
 [Elixir](http://elixir-lang.org) support for vim
 
@@ -98,6 +98,8 @@ bin/test 'with_test.vim Test_case_4$'  # run a single test
 
 Tests are `Test_*` functions in `test/**/*_test.vim`, using the assertions in `test/helpers.vim`. Rename a function to `Xtest_*` to skip it.
 
+GitHub Actions runs the suite with Vim and Neovim on pull requests and pushes to `master`. Some indentation tests fail at the moment, so the jobs don't block the workflow. Check the pass and fail counts in the job logs.
+
 ### Developing in Docker
 
 You can spawn a container with vim and your development configs using `bin/vim` or `bin/nvim`
@@ -135,7 +137,7 @@ bin/vim myfile.ex
 Here is a list of features that I think would be great additions to `vim-elixir`:
 
 * Regularly merging `vim-elixir` into `vim` and keeping the sync up-to-date
-* Fixing our build so it can run regularly on CI
+* Fixing the failing tests so that CI can block merges
 * Live view support
 * Testing .exs files and ensuring feature compatibility between .ex and .exs
 * Documentation (e.g. `:h vim-elixir`)
