@@ -10,6 +10,9 @@ endfunction
 function! AssertReindent(ext, lines) abort
 endfunction
 
+function! AssertIndentTime(ext, lines, lnum, limit) abort
+endfunction
+
 for s:file in glob('test/indent/*_test.vim', 0, 1)
   exe 'source ' . fnameescape(s:file)
   for s:function in split(join(readfile(s:file), "\n"), '\nendfunction')

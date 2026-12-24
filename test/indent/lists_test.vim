@@ -266,3 +266,13 @@ function! Test_case_19() abort
   END
   call AssertIndent('ex', code)
 endfunction
+
+function! Test_item_at_the_end_of_a_very_long_list_is_fast() abort
+  let code = ['def f do', '  ['] + repeat(['    :a,'], 5000) + ['']
+  call AssertIndentTime('ex', code, len(code), 250)
+endfunction
+
+function! Test_many_arguments_without_parentheses() abort
+  let code = ['defmodule A do', '  defstruct a: nil,'] + repeat(['            b: nil,'], 40) + ['            c: nil', 'end']
+  call AssertIndent('ex', code)
+endfunction

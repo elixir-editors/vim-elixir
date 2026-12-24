@@ -433,6 +433,22 @@ function! elixir#indent#handle_starts_with_binary_operator(context)
   endif
 endfunction
 
+" The first of the consecutive lines ending in a comma that lead up to `lnum`, or
+" 0 if there are too many to look through. Without a limit every line of a long
+" list would walk back to its start, and reindenting it would take quadratic
+" time. Past the limit the line simply follows the previous one
+function! s:first_line_of_comma_run(lnum)
+  let lnum = a:lnum
+  for _ in range(g:elixir_indent_max_lookbehind)
+    let prev_lnum = prevnonblank(lnum - 1)
+    if !s:_ends_with(getline(prev_lnum), ',', prev_lnum)
+      return lnum
+    endif
+    let lnum = prev_lnum
+  endfor
+  return 0
+endfunction
+
 function! elixir#indent#handle_continued_arguments(context)
   let prev = a:context.prev_nb_text
 
@@ -450,10 +466,10 @@ function! elixir#indent#handle_continued_arguments(context)
     return -1
   endif
 
-  let lnum = a:context.prev_nb_lnum
-  while s:_ends_with(getline(prevnonblank(lnum - 1)), ',', prevnonblank(lnum - 1))
-    let lnum = prevnonblank(lnum - 1)
-  endwhile
+  let lnum = s:first_line_of_comma_run(a:context.prev_nb_lnum)
+  if lnum == 0
+    return -1
+  endif
 
   let text = getline(lnum)
   let call = matchstr(text, '^\s*[a-z_]\w*[?!]\=\s\+\ze[:"a-z_A-Z0-9]')

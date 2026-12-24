@@ -133,3 +133,17 @@ function! AssertJump(ext, lines, pattern, expected_line) abort
     call add(v:errors, printf('%% from /%s/: expected line %d, got %d', a:pattern, a:expected_line, line('.')))
   endif
 endfunction
+
+" Indenting line lnum must take less than limit milliseconds. Keep the limit
+" far above the expected time, so that a slow machine does not fail the test
+function! AssertIndentTime(ext, lines, lnum, limit) abort
+  call s:Open(a:ext, a:lines)
+  " The first call also pays for syntax highlighting, which is not counted
+  call elixir#indent(a:lnum)
+  let l:start = reltime()
+  call elixir#indent(a:lnum)
+  let l:ms = reltimefloat(reltime(l:start)) * 1000
+  if l:ms > a:limit
+    call add(v:errors, printf('indenting line %d took %.0f ms, over %d ms', a:lnum, l:ms, a:limit))
+  endif
+endfunction
