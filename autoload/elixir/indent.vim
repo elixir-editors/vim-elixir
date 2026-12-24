@@ -2,6 +2,8 @@ if !exists("g:elixir_indent_max_lookbehind")
   let g:elixir_indent_max_lookbehind = 30
 endif
 
+let s:binary_operator = '\%(=\|<>\|>>>\|<=\|||\|+\|\~\~\~\|-\|&&\|<<<\|/\|\^\^\^\|\*\)'
+
 " Return the effective value of 'shiftwidth'
 function! s:sw()
   return &shiftwidth == 0 ? &tabstop : &shiftwidth
@@ -350,40 +352,49 @@ function! elixir#indent#handle_starts_with_string_continuation(context)
 endfunction
 
 function! elixir#indent#handle_follow_prev_nb(context)
-  return s:get_base_indent(a:context.prev_nb_lnum, a:context.prev_nb_text)
+  return s:get_base_indent(a:context.prev_nb_lnum)
 endfunction
 
 " Given the line at `lnum`, returns the indent of the line that acts as the 'base indent'
 " for this line. In particular it traverses backwards up things like pipelines
-" to find the beginning of the expression
-function! s:get_base_indent(lnum, text)
+" to find the beginning of the expression. This is a loop rather than recursion
+" because an expression can span more lines than 'maxfuncdepth' allows
+function! s:get_base_indent(lnum)
+  let lnum = a:lnum
+  while lnum > 0
+    let start_lnum = s:previous_expression_line(lnum)
+    if start_lnum == lnum
+      break
+    endif
+    let lnum = start_lnum
+  endwhile
+  return indent(lnum)
+endfunction
+
+" The line one step closer to the start of the expression that `lnum` is part of,
+" or `lnum` itself if the expression starts there
+function! s:previous_expression_line(lnum)
+  let text = getline(a:lnum)
   let prev_nb_lnum = prevnonblank(a:lnum - 1)
-  let prev_nb_text = getline(prev_nb_lnum)
 
-  let binary_operator = '\%(=\|<>\|>>>\|<=\|||\|+\|\~\~\~\|-\|&&\|<<<\|/\|\^\^\^\|\*\)'
-  let data_structure_close = '\%(\]\|}\|)\)'
-  let pipe = '|>'
-
-  if s:_starts_with(a:text, binary_operator, a:lnum)
-    return s:get_base_indent(prev_nb_lnum, prev_nb_text)
-  elseif s:_starts_with(a:text, pipe, a:lnum)
-    return s:get_base_indent(prev_nb_lnum, prev_nb_text)
-  elseif s:_ends_with(prev_nb_text, binary_operator, prev_nb_lnum)
-    return s:get_base_indent(prev_nb_lnum, prev_nb_text)
-  elseif s:_ends_with(a:text, data_structure_close, a:lnum)
-    let data_structure_open = '\%(\[\|{\|(\)'
-    let close_match_idx = match(a:text, data_structure_close . '\s*$')
-    call cursor(a:lnum, close_match_idx + 1)
-    let [open_match_lnum, open_match_col] = searchpairpos(data_structure_open, '', data_structure_close, 'bnW')
-    let open_match_text = getline(open_match_lnum)
-    return s:get_base_indent(open_match_lnum, open_match_text)
-  else
-    return indent(a:lnum)
+  if s:_starts_with(text, s:binary_operator, a:lnum)
+        \ || s:_starts_with(text, '|>', a:lnum)
+        \ || s:_ends_with(getline(prev_nb_lnum), s:binary_operator, prev_nb_lnum)
+    return prev_nb_lnum
   endif
+
+  let data_structure_close = '\%(\]\|}\|)\)'
+  if s:_ends_with(text, data_structure_close, a:lnum)
+    call cursor(a:lnum, match(text, data_structure_close . '\s*$') + 1)
+    return searchpair('\%(\[\|{\|(\)', '', data_structure_close, 'bnW')
+  endif
+
+  return a:lnum
 endfunction
 
 function! elixir#indent#handle_following_trailing_binary_operator(context)
-  let binary_operator = '\%(=\~\|=\|<>\|>>>\|<=\|||\|+\|\~\~\~\|-\|&&\|<<<\|/\|\^\^\^\|\*\)'
+  " `=~` is listed first so that it is not read as `=`
+  let binary_operator = '\%(=\~\|' . s:binary_operator . '\)'
 
   if s:prev_ends_with(a:context, binary_operator)
     let operator = matchstr(a:context.prev_nb_text, binary_operator.'\ze\s*$')
@@ -415,9 +426,7 @@ function! elixir#indent#handle_starts_with_end(context)
 endfunction
 
 function! elixir#indent#handle_starts_with_binary_operator(context)
-  let binary_operator = '\%(=\|<>\|>>>\|<=\|||\|+\|\~\~\~\|-\|&&\|<<<\|/\|\^\^\^\|\*\)'
-
-  if s:starts_with(a:context, binary_operator)
+  if s:starts_with(a:context, s:binary_operator)
     return s:indent_after_match_operator(a:context)
   else
     return -1

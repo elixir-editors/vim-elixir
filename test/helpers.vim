@@ -38,10 +38,22 @@ function! s:ReportBuffer(how, expected, actual) abort
   endif
 endfunction
 
+" Vim silently ignores an error in 'indentexpr' and the line often ends up where
+" it was expected anyway. Calling the function directly lets errors through
+function! s:CheckForErrors() abort
+  if &indentexpr !~# '^elixir#indent('
+    return
+  endif
+  for l:lnum in range(1, line('$'))
+    call elixir#indent(l:lnum)
+  endfor
+endfunction
+
 " The buffer after indenting already indented code with =
 function! s:Reindented(ext, lines) abort
   call s:Open(a:ext, a:lines)
   silent normal! gg=G
+  call s:CheckForErrors()
   return getline(1, '$')
 endfunction
 

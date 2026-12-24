@@ -273,3 +273,8 @@ function! Test_pipe_after_a_string_containing_equals() abort
   END
   call AssertIndent('ex', code)
 endfunction
+
+function! Test_line_after_a_very_long_pipeline() abort
+  let code = ['x'] + repeat(['|> g()'], 110) + ['y = 1']
+  call AssertIndent('ex', code)
+endfunction

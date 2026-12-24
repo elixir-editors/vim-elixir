@@ -1220,3 +1220,17 @@ function! Test_case_83() abort
   END
   call AssertIndent('ex', code)
 endfunction
+
+function! Test_line_after_a_top_level_call() abort
+  let code =<< trim END
+    x = 1
+    foo(a)
+    y = 2
+  END
+  call AssertIndent('ex', code)
+endfunction
+
+function! Test_attributes_far_from_the_start_of_a_module() abort
+  let code = ['defmodule A do'] + repeat(['  @a foo(1)'], 35) + ['end']
+  call AssertIndent('ex', code)
+endfunction
