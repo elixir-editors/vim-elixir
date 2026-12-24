@@ -1,7 +1,7 @@
 function! Test_case_1() abort
   let code =<< trim END
     def handle_call({:get_in_line_for_lock, key}, from, state) do
-      queue = state[:queues][key] || :queue.new
+      queue = state[:queues][key] || :queue.new()
       queue = queue.in(from, queue)
       hello
     end
@@ -10,6 +10,7 @@ function! Test_case_1() abort
 endfunction
 
 function! Test_case_2() abort
+  " mix format: skip (not valid Elixir)
   let code =<< trim END
     if arg[:arg] do
       finish_time = Timex.Duration.now
@@ -22,6 +23,7 @@ function! Test_case_2() abort
 endfunction
 
 function! Test_case_3() abort
+  " mix format: skip (not valid Elixir)
   let code =<< trim END
     Logger.metadata(
       task_id: state.recipe.task_id,

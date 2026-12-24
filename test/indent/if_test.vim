@@ -37,6 +37,7 @@ function! Test_case_4() abort
 endfunction
 
 function! Test_case_5() abort
+  " mix format: skip (not valid Elixir)
   let code =<< trim END
     def exec(command, progress_func \ fn(_, state) -> state end, key \ nil, output \ nil) do
       if key do

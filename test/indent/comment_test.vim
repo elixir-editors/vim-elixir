@@ -1,7 +1,7 @@
 function! Test_case_1() abort
   let code =<< trim END
     # do
-    IO.puts :test
+    IO.puts(:test)
   END
   call AssertIndent('ex', code)
 endfunction
@@ -13,6 +13,7 @@ function! Test_case_2() abort
         list =
           File.read!("/path/to/file")
           |> String.split()
+
         # now start a new line
         # used to start here
         # but now starts here
@@ -40,6 +41,7 @@ function! Test_case_4() abort
   let code =<< trim END
     receive do
       {{:lock_ready, ^key}, ^pid} ->
+        nil
     after
       # NOTE: @jbodah 2017-03-28: we should do some math to adjust the timeout
       timeout ->

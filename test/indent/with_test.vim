@@ -10,6 +10,7 @@ function! Test_case_1() abort
 endfunction
 
 function! Test_case_2() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     with {:ok, width} <- Map.fetch(opts, :width),
          double_width = width * 2,
@@ -32,6 +33,7 @@ function! Test_case_3() abort
 endfunction
 
 function! Test_case_4() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     with {:ok, width} <- Map.fetch(opts, :width),
          {:ok, height} <- Map.fetch(opts, :height)
@@ -51,8 +53,8 @@ function! Test_case_5() abort
          {:ok, height} <- Map.fetch(opts, :height),
          do:
            {:ok,
-             width * height * height * height * height * height * height * height * height * height *
-               height * height * height * height * height * height * height},
+            width * height * height * height * height * height * height * height * height * height *
+              height * height * height * height * height * height * height},
          else: (:error -> {:error, :wrong_data})
   END
   call AssertIndent('ex', code)
@@ -64,7 +66,7 @@ function! Test_case_6() abort
     # and its dependencies with the aid of the Mix.Config module.
     use Mix.Config
 
-    import_config "#{Mix.env}.exs"
+    import_config "#{Mix.env()}.exs"
   END
   call AssertIndent('ex', code)
 endfunction
@@ -88,14 +90,16 @@ function! Test_case_8() abort
       with user = %User{confirmed_at: nil} <- get_by(username: username) do
         {:ok, user} =
           user
-          |> DB.add_confirm_token
+          |> DB.add_confirm_token()
           |> update_user()
+
         Log.info(%Log{user: user.id, message: "send new confirmation"})
         send_welcome(user)
         {:ok, user}
       else
         nil ->
           {:error, "not found"}
+
         %User{email: email} ->
           Email.already_confirmed(email)
           {:error, "already confirmed"}
@@ -126,6 +130,7 @@ function! Test_case_9() abort
 endfunction
 
 function! Test_case_10() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     def my_function do
       with :ok <- some_call,

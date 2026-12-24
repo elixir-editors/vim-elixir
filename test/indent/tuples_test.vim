@@ -1,4 +1,5 @@
 function! Test_case_1() abort
+  " mix format: skip (mix would join lines)
   let code =<< trim END
     def xpto do
       { :a,
@@ -25,7 +26,7 @@ function! Test_case_3() abort
   let code =<< trim END
     x = [
       {:text, "asd {"},
-      {:text, "qwe"},
+      {:text, "qwe"}
     ]
   END
   call AssertIndent('ex', code)

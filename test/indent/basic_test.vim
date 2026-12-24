@@ -37,7 +37,7 @@ function! Test_case_5() abort
   let code =<< trim END
     defmodule Hello.World do
       def some_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
     end
   END
@@ -48,10 +48,11 @@ function! Test_case_6() abort
   let code =<< trim END
     defmodule Hello.World do
       def some_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
+
       def some_other_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
     end
   END
@@ -62,11 +63,11 @@ function! Test_case_7() abort
   let code =<< trim END
     defmodule Hello.World do
       def some_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
 
       def some_other_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
     end
   END
@@ -77,14 +78,14 @@ function! Test_case_8() abort
   let code =<< trim END
     defmodule Hello.World do
       def some_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
 
       def some_other_func do
-        IO.puts "hello world"
-        IO.puts "hello world"
-        IO.puts "hello world"
-        IO.puts "hello world"
+        IO.puts("hello world")
+        IO.puts("hello world")
+        IO.puts("hello world")
+        IO.puts("hello world")
       end
     end
   END
@@ -95,7 +96,7 @@ function! Test_case_9() abort
   let code =<< trim END
     defmodule Hello.World do
       def some_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
 
       def some_other_func do
@@ -114,7 +115,7 @@ function! Test_case_10() abort
   let code =<< trim END
     defmodule Hello.World do
       def some_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
 
       def some_other_func do
@@ -123,6 +124,7 @@ function! Test_case_10() abort
         else
           not_blah
         end
+
         if blah? do
           blah
         else
@@ -138,12 +140,13 @@ function! Test_case_11() abort
   let code =<< trim END
     defmodule Hello.World do
       def some_func do
-        IO.puts "hello world"
+        IO.puts("hello world")
       end
 
       def some_other_func do
         if blah? do
           blah
+
           if blah? do
             blah
           else
@@ -173,6 +176,7 @@ function! Test_case_12() abort
 endfunction
 
 function! Test_case_13() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     defmodule Hello.World do
       def some_func do
@@ -216,10 +220,12 @@ function! Test_case_15() abort
               {:abc} ->
                 say_hello
                 say_goodbye
+
               _ ->
                 say_hello
                 say_goodbye
             end
+
             say_hello
             say_goodbye
 
@@ -248,6 +254,7 @@ function! Test_case_16() abort
 endfunction
 
 function! Test_case_17() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     defmodule Hello do
       def hello do
@@ -292,6 +299,7 @@ function! Test_case_19() abort
               :high ->
                 :low
             end
+
             :two
 
           :high ->
@@ -347,6 +355,7 @@ function! Test_case_23() abort
       def hello do
         name =
           "one"
+
         street =
           "two"
       end
@@ -361,6 +370,7 @@ function! Test_case_24() abort
       def hello do
         name =
           "one"
+
         street =
           "two"
       end
@@ -387,6 +397,7 @@ function! Test_case_26() abort
       def hello do
         name ==
           "one"
+
         street ==
           "two"
       end
@@ -413,6 +424,7 @@ function! Test_case_28() abort
       def hello do
         name ===
           "one"
+
         street ===
           "two"
       end
@@ -439,6 +451,7 @@ function! Test_case_30() abort
       def hello do
         name !=
           "one"
+
         street !=
           "two"
       end
@@ -465,6 +478,7 @@ function! Test_case_32() abort
       def hello do
         name !==
           "one"
+
         street !==
           "two"
       end
@@ -491,6 +505,7 @@ function! Test_case_34() abort
       def hello do
         name <=
           "one"
+
         street <=
           "two"
       end
@@ -517,6 +532,7 @@ function! Test_case_36() abort
       def hello do
         name >=
           "one"
+
         street >=
           "two"
       end
@@ -543,6 +559,7 @@ function! Test_case_38() abort
       def hello do
         name <>
           "one"
+
         street <>
           "two"
       end
@@ -569,6 +586,7 @@ function! Test_case_40() abort
       def hello do
         name &&
           "one"
+
         street &&
           "two"
       end
@@ -595,6 +613,7 @@ function! Test_case_42() abort
       def hello do
         name ||
           "one"
+
         street ||
           "two"
       end
@@ -621,6 +640,7 @@ function! Test_case_44() abort
       def hello do
         name +
           "one"
+
         street +
           "two"
       end
@@ -647,6 +667,7 @@ function! Test_case_46() abort
       def hello do
         name -
           "one"
+
         street -
           "two"
       end
@@ -673,6 +694,7 @@ function! Test_case_48() abort
       def hello do
         name *
           "one"
+
         street *
           "two"
       end
@@ -699,6 +721,7 @@ function! Test_case_50() abort
       def hello do
         name /
           "one"
+
         street /
           "two"
       end
@@ -720,6 +743,7 @@ function! Test_case_51() abort
 endfunction
 
 function! Test_case_52() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     defmodule Hello do
       def hello do
@@ -737,8 +761,8 @@ function! Test_case_53() abort
   let code =<< trim END
     defmodule Hello do
       def hello do
-        name ~~~ "one"
-        street ~~~ "two"
+        name(~~~"one")
+        street(~~~"two")
       end
     end
   END
@@ -751,6 +775,7 @@ function! Test_case_54() abort
       def hello do
         name ^^^
           "one"
+
         street ^^^
           "two"
       end
@@ -777,6 +802,7 @@ function! Test_case_56() abort
       def hello do
         name <<<
           "one"
+
         street <<<
           "two"
       end
@@ -803,6 +829,7 @@ function! Test_case_58() abort
       def hello do
         name >>>
           "one"
+
         street >>>
           "two"
       end
@@ -829,6 +856,7 @@ function! Test_case_60() abort
       def hello do
         name |||
           "one"
+
         street |||
           "two"
       end
@@ -855,6 +883,7 @@ function! Test_case_62() abort
       def hello do
         name &&&
           "one"
+
         street &&&
           "two"
       end
@@ -926,6 +955,7 @@ function! Test_case_67() abort
                 :high ->
                   :low
               end
+
               :two
 
             :high ->
@@ -939,6 +969,7 @@ function! Test_case_67() abort
 endfunction
 
 function! Test_case_68() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     hello =
       "str"
@@ -1050,10 +1081,10 @@ function! Test_case_74() abort
           raise "boom"
         rescue
           e in errs ->
-            IO.puts "one"
+            IO.puts("one")
 
           _ ->
-            IO.puts "one"
+            IO.puts("one")
         end
       end
     end
@@ -1069,10 +1100,10 @@ function! Test_case_75() abort
           raise "wtf"
         catch
           e ->
-            IO.puts "one"
+            IO.puts("one")
 
           _ ->
-            IO.puts "one"
+            IO.puts("one")
         end
       end
     end
@@ -1089,10 +1120,10 @@ function! Test_case_76() abort
             :ok
         after
           1000 ->
-            IO.puts "one"
+            IO.puts("one")
 
           2000 ->
-            IO.puts "one"
+            IO.puts("one")
         end
       end
     end
@@ -1123,9 +1154,10 @@ function! Test_case_78() abort
       defp hi do
         fn
           :ok ->
-            IO.puts :ok
+            IO.puts(:ok)
+
           _ ->
-            IO.puts :err
+            IO.puts(:err)
         end
       end
     end
@@ -1138,8 +1170,8 @@ function! Test_case_79() abort
     defmodule Hi do
       defp hi do
         fn
-          :ok -> IO.puts :ok
-          _ -> IO.puts :err
+          :ok -> IO.puts(:ok)
+          _ -> IO.puts(:err)
         end
       end
     end

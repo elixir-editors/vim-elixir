@@ -98,7 +98,9 @@ bin/test 'with_test.vim Test_case_4$'  # run a single test
 
 Tests are `Test_*` functions in `test/**/*_test.vim`, using the assertions in `test/helpers.vim`. Rename a function to `Xtest_*` to skip it.
 
-GitHub Actions runs the suite with Vim and Neovim on pull requests and pushes to `master`. Some indentation tests fail at the moment, so the jobs don't block the workflow. Check the pass and fail counts in the job logs.
+Indentation should match `mix format`. `bin/check_format` (needs Elixir) fails if the code in an indentation test isn't what `mix format` produces. We don't follow `mix format` when it joins or removes lines: indentation has to work for the layout as written. A test containing the comment `" mix format: skip` is left out of the check, for those layouts and for snippets that are deliberately not valid Elixir.
+
+GitHub Actions runs the suite with Vim and Neovim, and `bin/check_format`, on pull requests and pushes to `master`.
 
 ### Developing in Docker
 
@@ -137,12 +139,11 @@ bin/vim myfile.ex
 Here is a list of features that I think would be great additions to `vim-elixir`:
 
 * Regularly merging `vim-elixir` into `vim` and keeping the sync up-to-date
-* Fixing the failing tests so that CI can block merges
+* Matching `mix format` on real projects: some constructs still indent differently
 * Live view support
 * Testing .exs files and ensuring feature compatibility between .ex and .exs
 * Documentation (e.g. `:h vim-elixir`)
 * README docs for various .vimrc options/flags
-* Identifying and rewriting tests that conflict with `mix format`
 * Fixes for indentation rule edge cases (e.g. `with`, see GH issues for examples)
 * Simplifying syntax rules
 * Performance optimizations for syntax/indent rules (especially for determining if something is a string)

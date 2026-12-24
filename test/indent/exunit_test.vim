@@ -20,10 +20,11 @@ function! Test_case_2() abort
         map = %Mod.Map{
           id: "abc123",
           fun: fn ->
-            IO.inspect :hello
-            IO.inspect %{
+            IO.inspect(:hello)
+
+            IO.inspect(%{
               this_is: :a_map
-            }
+            })
           end,
           submod: %Mod.Submod{
             options: %{}

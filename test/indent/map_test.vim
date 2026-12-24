@@ -1,4 +1,5 @@
 function! Test_case_1() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     DrMock.mock(fn ->
       params = %{
@@ -23,7 +24,7 @@ endfunction
 function! Test_case_3() abort
   let code =<< trim END
     x =
-      %{ foo: :bar }
+      %{foo: :bar}
 
     y = :foo
   END
@@ -33,7 +34,8 @@ endfunction
 function! Test_case_4() abort
   let code =<< trim END
     x = %{
-      foo: :bar }
+      foo: :bar
+    }
 
     y = :foo
   END

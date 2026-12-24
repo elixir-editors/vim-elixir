@@ -1,0 +1,9 @@
+#! /usr/bin/env sh
+# Checks that the indentation tests expect what `mix format` produces.
+# Needs Vim (or $TEST_VIM) and Elixir.
+cd "$(dirname "$0")/.." || exit 1
+cases=$(mktemp -d)
+trap 'rm -rf "$cases"' EXIT
+
+CASES="$cases" "${TEST_VIM:-vim}" -N -u NONE -i NONE -es -S test/dump_cases.vim </dev/null || exit 1
+elixir test/check_format.exs "$cases"

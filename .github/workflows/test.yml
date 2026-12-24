@@ -13,9 +13,6 @@ jobs:
     name: Test (${{ matrix.editor }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Some tests fail today, so don't fail the workflow over them. Remove this
-    # once the suite passes, then make these jobs required status checks.
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -32,3 +29,18 @@ jobs:
         run: ${{ matrix.editor }} --version
       - name: Run tests
         run: TEST_VIM=${{ matrix.editor }} bin/test
+
+  format:
+    name: Tests match mix format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "29"
+          elixir-version: "1.20"
+      - name: Install vim
+        run: sudo apt-get update && sudo apt-get install -y vim
+      - name: Check indentation tests against mix format
+        run: bin/check_format

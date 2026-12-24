@@ -1,4 +1,5 @@
 function! Test_case_1() abort
+  " mix format: skip (not valid Elixir)
   let code =<< trim END
     do
       something
@@ -11,7 +12,7 @@ function! Test_case_2() abort
   let code =<< trim END
     defmodule Test do
       def lol do
-        IO.inspect :end
+        IO.inspect(:end)
       end
     end
   END
@@ -21,7 +22,7 @@ endfunction
 function! Test_case_3() abort
   let code =<< trim END
     defmodule Hello do
-      def name, do: IO.puts "bobmarley"
+      def name, do: IO.puts("bobmarley")
       # expect next line starting here
 
       def name(param) do
@@ -35,7 +36,7 @@ endfunction
 function! Test_case_4() abort
   let code =<< trim END
     defmodule Hello do
-      def name, do: IO.puts "bobmarley"
+      def name, do: IO.puts("bobmarley")
 
       def name(param) do
         param
@@ -86,8 +87,8 @@ function! Test_case_8() abort
   let code =<< trim END
     defmodule MyMod do
       def how_are_you do
-        IO.puts "I'm filling bad :("
-        IO.puts "really bad"
+        IO.puts("I'm filling bad :(")
+        IO.puts("really bad")
       end
     end
   END
@@ -108,10 +109,11 @@ endfunction
 function! Test_case_10() abort
   let code =<< trim END
     scope "/", API do
-      pipe_through :api # Use the default browser stack
+      # Use the default browser stack
+      pipe_through(:api)
 
-      get "/url", Controller, :index
-      post "/url", Controller, :create
+      get("/url", Controller, :index)
+      post("/url", Controller, :create)
     end
   END
   call AssertIndent('ex', code)
@@ -121,8 +123,8 @@ function! Test_case_11() abort
   let code =<< trim END
     def hello do
       {:ok, _} = TaskRunner.TaskStore.start_link(name: @task_store)
-      {:ok, _} = Workspace.start_link
-      {:ok, pending_task_sup} = TaskRunner.PendingTaskSupervisor.start_link
+      {:ok, _} = Workspace.start_link()
+      {:ok, pending_task_sup} = TaskRunner.PendingTaskSupervisor.start_link()
     end
   END
   call AssertIndent('ex', code)

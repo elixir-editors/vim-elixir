@@ -17,6 +17,7 @@ function! Test_case_1() abort
 endfunction
 
 function! Test_case_2() abort
+  " mix format: skip (mix would join or remove lines)
   let code =<< trim END
     defmodule Hello do
       def hello do

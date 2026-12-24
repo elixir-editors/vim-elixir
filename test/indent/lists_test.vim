@@ -1,4 +1,5 @@
 function! Test_case_1() abort
+  " mix format: skip (mix would join lines)
   let code =<< trim END
     def example do
       [ :foo,
@@ -21,6 +22,7 @@ function! Test_case_2() abort
 endfunction
 
 function! Test_case_3() abort
+  " mix format: skip (mix would join lines)
   let code =<< trim END
     def project do
       [ name: "mix",
@@ -32,6 +34,7 @@ function! Test_case_3() abort
 endfunction
 
 function! Test_case_4() abort
+  " mix format: skip (mix would join lines)
   let code =<< trim END
     def config do
       [ name:
@@ -44,16 +47,19 @@ endfunction
 function! Test_case_5() abort
   let code =<< trim END
     def test do
-      [ { :cowboy, github: "extend/cowboy" },
-        { :dynamo, "0.1.0-dev", github: "elixir-lang/dynamo" },
-        { :ecto, github: "elixir-lang/ecto" },
-        { :pgsql, github: "semiocast/pgsql" } ]
+      [
+        {:cowboy, github: "extend/cowboy"},
+        {:dynamo, "0.1.0-dev", github: "elixir-lang/dynamo"},
+        {:ecto, github: "elixir-lang/ecto"},
+        {:pgsql, github: "semiocast/pgsql"}
+      ]
     end
   END
   call AssertIndent('ex', code)
 endfunction
 
 function! Test_case_6() abort
+  " mix format: skip (mix would join lines)
   let code =<< trim END
     def test do
       [ [:a, :b, :c],
@@ -66,13 +72,15 @@ endfunction
 function! Test_case_7() abort
   let code =<< trim END
     def test do
-      [ app: :first,
+      [
+        app: :first,
         version: "0.0.1",
         dynamos: [First.Dynamo],
         compilers: [:elixir, :dynamo, :ecto, :app],
         env: [prod: [compile_path: "ebin"]],
         compile_path: "tmp/first/ebin",
-        deps: deps ]
+        deps: deps
+      ]
     end
   END
   call AssertIndent('ex', code)
@@ -82,8 +90,8 @@ function! Test_case_8() abort
   let code =<< trim END
     def project do
       [
-        { :bar, path: "deps/umbrella/apps/bar" },
-        { :umbrella, path: "deps/umbrella" }
+        {:bar, path: "deps/umbrella/apps/bar"},
+        {:umbrella, path: "deps/umbrella"}
       ]
     end
   END
@@ -119,10 +127,10 @@ endfunction
 function! Test_case_10() abort
   let code =<< trim END
     def create(conn, %{
-      "grant_type" => "password",
-      "username" => username,
-      "password" => password
-    }) do
+          "grant_type" => "password",
+          "username" => username,
+          "password" => password
+        }) do
       1
     end
   END
@@ -158,10 +166,12 @@ endfunction
 function! Test_case_13() abort
   let code =<< trim END
     def double(x) do
-      result = add(
-        x,
-        z
-      )
+      result =
+        add(
+          x,
+          z
+        )
+
       div(result, 2)
     end
   END
@@ -169,6 +179,7 @@ function! Test_case_13() abort
 endfunction
 
 function! Test_case_14() abort
+  " mix format: skip (not valid Elixir)
   let code =<< trim END
     defmodule Module do
       @person1 { name: "name",
@@ -186,18 +197,19 @@ function! Test_case_15() abort
   let code =<< trim END
     def test_another_feature do
       assert json_response(conn, 200) == %{
-        "results" => [
-          %{
-            "id" => result.id,
-          }
-        ]
-      }
+               "results" => [
+                 %{
+                   "id" => result.id
+                 }
+               ]
+             }
     end
   END
   call AssertIndent('ex', code)
 endfunction
 
 function! Test_case_16() abort
+  " mix format: skip (mix would join lines)
   let code =<< trim END
     defmodule Mod do
       def test do
@@ -205,8 +217,8 @@ function! Test_case_16() abort
         }
 
         assert json_response == %{
-          "id" => "identifier"
-        }
+                 "id" => "identifier"
+               }
       end
     end
   END
@@ -219,7 +231,7 @@ function! Test_case_17() abort
       def fun do
         json_logger = Keyword.merge(Application.get_env(:logger, :json_logger, []), options)
         Application.put_env(:logger, :json_logger, json_logger)
-        level  = Keyword.get(json_logger, :level)
+        level = Keyword.get(json_logger, :level)
 
         %{level: level, output: :console}
       end

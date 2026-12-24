@@ -3,8 +3,9 @@ function! Test_case_1() abort
     case some_function do
       :ok ->
         :ok
-      { :error, :message } ->
-        { :error, :message }
+
+      {:error, :message} ->
+        {:error, :message}
     end
   END
   call AssertIndent('ex', code)
@@ -14,10 +15,11 @@ function! Test_case_2() abort
   let code =<< trim END
     case Connection.open(rabbitmq) do
       {:ok, conn} ->
-        Woody.info "CONNECTION_SUCCESSFUL"
+        Woody.info("CONNECTION_SUCCESSFUL")
         {:ok, chan} = Channel.open(conn)
+
       {:error, error} ->
-        Woody.info "CONNECTION_FAILED"
+        Woody.info("CONNECTION_FAILED")
         :timer.sleep(10000)
     end
   END
@@ -35,7 +37,8 @@ function! Test_case_3() abort
               res -> res
             end
 
-          :error -> {:error, :shallow}
+          :error ->
+            {:error, :shallow}
         end
       end
   END
@@ -46,10 +49,11 @@ function! Test_case_4() abort
   let code =<< trim END
     case Connection.open(rabbitmq) do
       {:ok, conn} ->
-        Woody.info "CONNECTION_SUCCESSFUL"
+        Woody.info("CONNECTION_SUCCESSFUL")
         {:ok, chan} = Channel.open(conn)
+
       {:error, error} ->
-        Woody.info "CONNECTION_FAILED"
+        Woody.info("CONNECTION_FAILED")
         :timer.sleep(10000)
     end
   END
@@ -58,13 +62,16 @@ endfunction
 
 function! Test_case_5() abort
   let code =<< trim END
-    decoded_msg = case JSON.decode(msg) do
-      {:error, _} ->
-        a = "a"
-        b = "dasdas"
-        ">#{a}<>#{b}<"
-      {:ok, decoded} -> decoded
-    end
+    decoded_msg =
+      case JSON.decode(msg) do
+        {:error, _} ->
+          a = "a"
+          b = "dasdas"
+          ">#{a}<>#{b}<"
+
+        {:ok, decoded} ->
+          decoded
+      end
   END
   call AssertIndent('ex', code)
 endfunction
@@ -76,6 +83,7 @@ function! Test_case_6() abort
         conn
         |> put_flash(:info, "%{user.name} created!")
         |> redirect(to: user_path(conn, :index))
+
       {:error, changeset} ->
         render(conn, "new.html", changeset: changeset)
     end
@@ -87,11 +95,13 @@ function! Test_case_7() abort
   let code =<< trim END
     case st do
       sym ->
-        code = if true do
-          :ok
-        else
-          :error
-        end
+        code =
+          if true do
+            :ok
+          else
+            :error
+          end
+
         Logger.info(code)
         st
     end
@@ -103,12 +113,13 @@ function! Test_case_8() abort
   let code =<< trim END
     case world do
       "apple" ->
-        IO.puts "its an apple"
+        IO.puts("its an apple")
 
-        IO.puts "no really, its an apple"
+        IO.puts("no really, its an apple")
+
       "orange" ->
-        IO.puts "its not an apple"
-        IO.puts "believe it or not"
+        IO.puts("its not an apple")
+        IO.puts("believe it or not")
     end
   END
   call AssertIndent('ex', code)

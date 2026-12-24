@@ -1,13 +1,13 @@
 function! Test_case_1() abort
   let code =<< trim END
     word =
-      "h"
-      <> "e"
-      <> "l"
-      <> "l"
-      <> "o"
+      "h" <>
+        "e" <>
+        "l" <>
+        "l" <>
+        "o"
 
-    IO.puts word
+    IO.puts(word)
   END
   call AssertIndent('ex', code)
 endfunction
@@ -15,9 +15,11 @@ endfunction
 function! Test_case_2() abort
   let code =<< trim END
     def hello do
-      expected = "hello"
-                 <> "world"
-      IO.puts expected
+      expected =
+        "hello" <>
+          "world"
+
+      IO.puts(expected)
     end
   END
   call AssertIndent('ex', code)
@@ -27,9 +29,10 @@ function! Test_case_3() abort
   let code =<< trim END
     def hello do
       expected =
-        "hello"
-        <> "world"
-      IO.puts expected
+        "hello" <>
+          "world"
+
+      IO.puts(expected)
     end
   END
   call AssertIndent('ex', code)
@@ -52,7 +55,8 @@ function! Test_case_5() abort
   let code =<< trim END
     data = [
       "blah",
-      "blah2", # *
+      # *
+      "blah2",
       "blah3"
     ]
   END

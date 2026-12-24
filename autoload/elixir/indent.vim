@@ -26,6 +26,7 @@ function! elixir#indent#indent(lnum)
         \'following_trailing_binary_operator',
         \'starts_with_pipe',
         \'starts_with_binary_operator',
+        \'continued_arguments',
         \'inside_block',
         \'starts_with_end',
         \'inside_generic_block',
@@ -134,6 +135,56 @@ function! elixir#indent#searchpair_back_skip()
     let curr_col = curr_col-1
   endif
   return s:is_string_or_comment(line('.'), curr_col)
+endfunction
+
+" mix format indents a bracket further when it is opened inside the first
+" argument of a call written without parentheses, by the width of the call name:
+"
+"   assert x == %{         def create(conn, %{
+"            a: 1                a: 1
+"          }                   }) do
+"
+" Returns that extra width for the line opening the bracket, or 0
+function! s:nested_argument_offset(text)
+  let call = matchstr(a:text, '^\s*\zs[a-z_]\w*[?!]\=\s\+')
+  if call == '' || call =~ '^with\>' || a:text !~ '[\[{(]\s*$'
+    return 0
+  endif
+
+  " The argument must not itself be a bracket, keyword key or operator
+  let argument = matchstr(a:text, '^\s*[a-z_]\w*[?!]\=\s\+\zs.*')
+  if argument =~ '^\%([\[{(%=+\-*/<>|&!.^~]\|\w\+:\|\%(in\|when\|and\|or\|do\)\>\)'
+    return 0
+  endif
+
+  " A comma outside brackets means the bracket belongs to a later argument
+  let depth = 0
+  for char in split(substitute(argument, '"[^"]*"', '', 'g'), '\zs')
+    if char =~ '[\[{(]'
+      let depth += 1
+    elseif char =~ '[\]})]'
+      let depth -= 1
+    elseif char == ',' && depth == 0
+      return 0
+    endif
+  endfor
+
+  return strlen(call)
+endfunction
+
+" The indent that a `do` block opened on this line is relative to. For a line
+" like `}) do` that is the line which opened the bracket
+function! s:block_indent(lnum)
+  let col = match(getline(a:lnum), '^\s*\zs[\]})]') + 1
+  if col == 0
+    return indent(a:lnum)
+  endif
+
+  let curs = getpos('.')
+  call cursor(a:lnum, col)
+  let [open_lnum, _] = searchpairpos('[\[{(]', '', '[\]})]', 'bnW', 'elixir#indent#searchpair_back_skip()')
+  call setpos('.', curs)
+  return open_lnum ? indent(open_lnum) : indent(a:lnum)
 endfunction
 
 " DRY up regex for keywords that 1) makes sure we only look at complete words
@@ -316,9 +367,14 @@ function! s:get_base_indent(lnum, text)
 endfunction
 
 function! elixir#indent#handle_following_trailing_binary_operator(context)
-  let binary_operator = '\%(=\|<>\|>>>\|<=\|||\|+\|\~\~\~\|-\|&&\|<<<\|/\|\^\^\^\|\*\)'
+  let binary_operator = '\%(=\~\|=\|<>\|>>>\|<=\|||\|+\|\~\~\~\|-\|&&\|<<<\|/\|\^\^\^\|\*\)'
 
   if s:prev_ends_with(a:context, binary_operator)
+    let operator = matchstr(a:context.prev_nb_text, binary_operator.'\ze\s*$')
+    let earlier_lnum = prevnonblank(a:context.prev_nb_lnum - 1)
+    if s:_ends_with(getline(earlier_lnum), '\V'.operator.'\m', earlier_lnum)
+      return indent(a:context.prev_nb_lnum)
+    endif
     return indent(a:context.prev_nb_lnum) + s:sw()
   else
     return -1
@@ -347,7 +403,7 @@ endfunction
 function! elixir#indent#handle_starts_with_end(context)
   if s:starts_with(a:context, s:keyword('end'))
     let pair_lnum = searchpair(s:keyword('do\|fn'), '', s:keyword('end').'\zs', 'bnW', "line('.') == " . line('.') . " || elixir#indent#searchpair_back_skip()")
-    return indent(pair_lnum)
+    return s:block_indent(pair_lnum)
   else
     return -1
   endif
@@ -374,18 +430,62 @@ function! elixir#indent#handle_starts_with_binary_operator(context)
   endif
 endfunction
 
+function! elixir#indent#handle_continued_arguments(context)
+  let prev = a:context.prev_nb_text
+
+  " A tuple opened with its first element on the same line: the next element
+  " lines up with that one
+  if s:prev_ends_with(a:context, ',') && prev =~ '^\s*{[^}]*,\s*$'
+    return indent(a:context.prev_nb_lnum) + strlen(matchstr(prev, '{\s*'))
+  endif
+
+  " Arguments of a call without parentheses align under the first one:
+  "
+  "   defstruct a: nil,
+  "             b: nil
+  if !s:prev_ends_with(a:context, ',') || s:starts_with(a:context, '[\]})]')
+    return -1
+  endif
+
+  let lnum = a:context.prev_nb_lnum
+  while s:_ends_with(getline(prevnonblank(lnum - 1)), ',', prevnonblank(lnum - 1))
+    let lnum = prevnonblank(lnum - 1)
+  endwhile
+
+  let text = getline(lnum)
+  let call = matchstr(text, '^\s*[a-z_]\w*[?!]\=\s\+\ze[:"a-z_A-Z0-9]')
+  let brackets_balanced = len(split(text, '[\[{(]', 1)) == len(split(text, '[\]})]', 1))
+  if call != '' && call !~ '^\s*\%(with\|if\|unless\|for\|def\%(p\|macro\|macrop\)\=\)\s' && brackets_balanced
+    return strdisplaywidth(call)
+  endif
+
+  return -1
+endfunction
+
 " To handle nested structures properly we need to find the innermost
 " nested structure. For example, we might be in a function in a map in a
 " function, etc... so we need to first figure out what the innermost structure
 " is then forward execution to the proper handler
 function! elixir#indent#handle_inside_block(context)
-  let start_pattern = '\C\%(\<with\>\|\<if\>\|\<case\>\|\<cond\>\|\<try\>\|\<receive\>\|\<fn\>\|\<quote\>\|{\|\[\|(\):\@!'
+  " The `:` lookahead ignores keys like `if:`. It must not apply to brackets,
+  " which are often followed by an atom, as in `{:ok, value}`
+  let start_pattern = '\C\%(\%(\<with\>\|\<if\>\|\<case\>\|\<cond\>\|\<try\>\|\<receive\>\|\<fn\>\|\<quote\>\):\@!\|{\|\[\|(\)'
   let end_pattern = '\C\%(\<end\>\|\]\|}\|)\)'
+  " A closing bracket lines up with its opening line, however far back that is
+  let stopline = max([0, a:context.lnum - g:elixir_indent_max_lookbehind])
+  if s:starts_with(a:context, '[\]})]')
+    let stopline = 0
+  endif
   " hack - handle do: better
-  let block_info = searchpairpos(start_pattern, '', end_pattern, 'bnW', "line('.') == " . line('.') . " || elixir#indent#searchpair_back_skip() || getline(line('.')) =~ 'do:'", max([0, a:context.lnum - g:elixir_indent_max_lookbehind]))
+  let block_info = searchpairpos(start_pattern, '', end_pattern, 'bnW', "line('.') == " . line('.') . " || elixir#indent#searchpair_back_skip() || getline(line('.')) =~ 'do:'", stopline)
   let block_start_lnum = block_info[0]
   call s:debug("block_start_lnum=" . block_start_lnum)
   let block_start_col = block_info[1]
+
+  if s:is_stale_block(block_start_lnum, block_start_col, a:context, stopline)
+    return -1
+  endif
+
   if block_start_lnum != 0 || block_start_col != 0
     let block_text = getline(block_start_lnum)
     let block_start_char = block_text[block_start_col - 1]
@@ -410,12 +510,18 @@ function! elixir#indent#handle_inside_block(context)
       return s:handle_with(block_start_lnum, block_start_col, a:context)
     else
       let block_config = config[block_start_char]
+      let offset = block_start_char =~ '[\[{(]' ? s:nested_argument_offset(block_text) : 0
       " if aligned clause (closing tag/`else` clause/etc...) then indent this
       " at the same level as the block open tag (e.g. `if`/`case`/etc...)
       if s:starts_with(a:context, block_config.aligned_clauses)
         call s:debug("clause")
-        return indent(block_start_lnum)
+        return indent(block_start_lnum) + offset
       else
+        " An `if` has no `->` clauses, so any earlier `->` is from something nested
+        if block_start_char == 'i'
+          return indent(block_start_lnum) + s:sw()
+        endif
+
         if block_config.pattern_match_clauses == never_match
           let relative_lnum = block_start_lnum
         else
@@ -424,12 +530,46 @@ function! elixir#indent#handle_inside_block(context)
           let relative_lnum = max([clause_lnum, block_start_lnum])
         end
         call s:debug("pattern matching relative to lnum " . relative_lnum)
-        return s:do_handle_pattern_match_block(relative_lnum, a:context)
+        return s:do_handle_pattern_match_block(relative_lnum, a:context) + offset
       endif
     end
   else
     return -1
   end
+endfunction
+
+" The block search skips `do`, so the `end` of a nested `def ... do` can pair
+" with a keyword instead. Matching every opener and closer tells us whether the
+" block it found really is the closest one around the line
+function! s:is_stale_block(lnum, col, context, stopline)
+  if a:lnum == 0
+    return 0
+  endif
+
+  let skip = "line('.') == " . a:context.lnum . " || elixir#indent#searchpair_back_skip()"
+  let openers = s:keyword('do\|fn').'\|[\[{(]'
+  let closers = s:keyword('end').'\|[\]})]'
+  call cursor(a:context.lnum, 0)
+  let [lnum, col] = searchpairpos(openers, '', closers, 'bnW', skip, a:stopline)
+  if lnum == 0
+    " Everything this far back has been closed, except that a `with` may not
+    " have reached its `do` yet
+    return strpart(getline(a:lnum), a:col - 1) !~ '^with\>'
+  endif
+
+  " Brackets and `fn` are openers themselves, so both searches must agree
+  let block = strpart(getline(a:lnum), a:col - 1)
+  if block =~ '^\%([\[{(]\|fn\>\)'
+    return lnum != a:lnum || col != a:col
+  endif
+
+  " A keyword block owns the `do` on its own line, but no later `fn` or `do`.
+  " The exception is a `with` whose `do` follows on a deeper line or by itself
+  if strpart(getline(lnum), col - 1) =~ '^fn\>'
+    return lnum > a:lnum || (lnum == a:lnum && col > a:col)
+  endif
+  let own_do = indent(lnum) > indent(a:lnum) || getline(lnum) =~ '^\s*do\s*$'
+  return lnum > a:lnum && !(block =~ '^with\>' && own_do)
 endfunction
 
 function! s:handle_with(start_lnum, start_col, context)
@@ -472,9 +612,9 @@ function! elixir#indent#handle_inside_generic_block(context)
     " TODO: @jbodah 2017-03-29: this should probably be the case in *all*
     " blocks
     if s:prev_ends_with(a:context, ',')
-      return indent(pair_lnum) + 2 * s:sw()
+      return s:block_indent(pair_lnum) + 2 * s:sw()
     else
-      return indent(pair_lnum) + s:sw()
+      return s:block_indent(pair_lnum) + s:sw()
     endif
   else
     return -1
