@@ -263,3 +263,13 @@ function! Test_case_22() abort
   END
   call AssertIndent('ex', code)
 endfunction
+
+function! Test_pipe_after_a_string_containing_equals() abort
+  let code =<< trim END
+    def f do
+      log("#{key}=#{value}")
+      |> g()
+    end
+  END
+  call AssertIndent('ex', code)
+endfunction

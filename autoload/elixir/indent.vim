@@ -34,7 +34,7 @@ function! elixir#indent#indent(lnum)
         \]
   for handler in handlers
     call s:debug('testing handler elixir#indent#handle_'.handler)
-    let context = {'lnum': lnum, 'text': text, 'first_nb_char_idx': match(text, '\w'), 'prev_nb_lnum': prev_nb_lnum, 'prev_nb_text': prev_nb_text}
+    let context = {'lnum': lnum, 'text': text, 'first_nb_col': match(text, '\S') + 1, 'prev_nb_lnum': prev_nb_lnum, 'prev_nb_text': prev_nb_text}
     let indent = function('elixir#indent#handle_'.handler)(context)
     if indent == -2
       " Keep indent the same
@@ -106,7 +106,7 @@ function! s:_ends_with(text, expr, lnum)
   if pos == -1
     return 0
   else
-    if s:is_string_or_comment(a:lnum, pos)
+    if s:is_string_or_comment(a:lnum, pos + 1)
       return 0
     else
       return 1
@@ -207,8 +207,7 @@ function! s:find_last_pos(lnum, text, match)
     if ss_match != -1
       let peek_match = match(peek, a:match)
       if peek_match == ss_match + 1
-        let syng = synIDattr(synID(a:lnum, c + ss_match, 1), 'name')
-        if syng !~ '\%(String\|Comment\|CharList\)'
+        if !s:is_string_or_comment(a:lnum, c + ss_match + 1)
           return c + ss_match
         end
       end
@@ -217,6 +216,23 @@ function! s:find_last_pos(lnum, text, match)
   endwhile
 
   return -1
+endfunction
+
+" Aligns with the value following the last `=` on the previous line
+function! s:indent_after_match_operator(context)
+  let match_operator = '\%(!\|=\|<\|>\)\@<!=\%(=\|>\|\~\)\@!'
+  let prev_lnum = a:context.prev_nb_lnum
+  let pos = s:find_last_pos(prev_lnum, a:context.prev_nb_text, match_operator)
+  if pos == -1
+    return indent(prev_lnum)
+  endif
+
+  let next_word_pos = match(strpart(a:context.prev_nb_text, pos + 1), '\S')
+  if next_word_pos == -1
+    return indent(prev_lnum) + s:sw()
+  endif
+
+  return pos + 1 + next_word_pos
 endfunction
 
 function! elixir#indent#handle_inside_embedded_view(context)
@@ -289,7 +305,7 @@ function! elixir#indent#handle_inside_embedded_view(context)
   elseif a:context.prev_nb_text =~ '^\s\+<[^%\/]*[^/]>.*<\/[a-zA-Z0-9\.\-_]\+>$'
     call s:debug("opening and closing tags are on the same line")
     return indent(a:context.prev_nb_lnum)
-  elseif s:prev_ends_with(a:context, '\s\+\/>')
+  elseif s:prev_ends_with(a:context, '^\s\+\/>')
     call s:debug("prev ends with a single \>")
     return indent(a:context.prev_nb_lnum)
   elseif s:prev_ends_with(a:context, '^[^<]*\/>')
@@ -326,7 +342,7 @@ function! elixir#indent#handle_top_of_file(context)
 endfunction
 
 function! elixir#indent#handle_starts_with_string_continuation(context)
-  if s:syntax_name(a:context.lnum, a:context.first_nb_char_idx) =~ '\(String\|Comment\|CharList\)$'
+  if s:syntax_name(a:context.lnum, a:context.first_nb_col) =~ '\(String\|Comment\|CharList\)$'
     return -2
   else
     return -1
@@ -383,18 +399,7 @@ endfunction
 
 function! elixir#indent#handle_starts_with_pipe(context)
   if s:starts_with(a:context, '|>')
-    let match_operator = '\%(!\|=\|<\|>\)\@<!=\%(=\|>\|\~\)\@!'
-    let pos = s:find_last_pos(a:context.prev_nb_lnum, a:context.prev_nb_text, match_operator)
-    if pos == -1
-      return indent(a:context.prev_nb_lnum)
-    else
-      let next_word_pos = match(strpart(a:context.prev_nb_text, pos+1, len(a:context.prev_nb_text)-1), '\S')
-      if next_word_pos == -1
-        return indent(a:context.prev_nb_lnum) + s:sw()
-      else
-        return pos + 1 + next_word_pos
-      end
-    end
+    return s:indent_after_match_operator(a:context)
   else
     return -1
   endif
@@ -413,18 +418,7 @@ function! elixir#indent#handle_starts_with_binary_operator(context)
   let binary_operator = '\%(=\|<>\|>>>\|<=\|||\|+\|\~\~\~\|-\|&&\|<<<\|/\|\^\^\^\|\*\)'
 
   if s:starts_with(a:context, binary_operator)
-    let match_operator = '\%(!\|=\|<\|>\)\@<!=\%(=\|>\|\~\)\@!'
-    let pos = s:find_last_pos(a:context.prev_nb_lnum, a:context.prev_nb_text, match_operator)
-    if pos == -1
-      return indent(a:context.prev_nb_lnum)
-    else
-      let next_word_pos = match(strpart(a:context.prev_nb_text, pos+1, len(a:context.prev_nb_text)-1), '\S')
-      if next_word_pos == -1
-        return indent(a:context.prev_nb_lnum) + s:sw()
-      else
-        return pos + 1 + next_word_pos
-      end
-    end
+    return s:indent_after_match_operator(a:context)
   else
     return -1
   endif
