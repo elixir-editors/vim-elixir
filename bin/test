@@ -1,0 +1,14 @@
+#! /usr/bin/env sh
+# Runs the test suite headlessly. Usage: bin/test [filter]
+#   TEST_VIM=nvim bin/test   use Neovim instead of Vim
+#   bin/test syntax/sigil    run the tests matching a Vim pattern
+root=$(cd "$(dirname "$0")/.." && pwd)
+report=$(mktemp)
+trap 'rm -f "$report"' EXIT
+
+TEST_FILTER="$1" TEST_REPORT="$report" \
+  "${TEST_VIM:-vim}" -N -u NONE -i NONE -es -S "$root/test/run.vim" </dev/null
+status=$?
+
+cat "$report"
+exit $status

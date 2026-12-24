@@ -87,11 +87,16 @@ If you get a lot of value from it, know vimscript well, or eager to learn about 
 
 ### Running the Tests
 
-The tests depend on having Ruby installed.
-They also depend on a GUI vim (gvim, mvim) with server support.
-If you do not have gvim or mvim in your PATH then you can create a `.gvim_path` file in the vim-elixir root directory which specifies the path to the GUI vim executable.
+The tests are written in Vimscript and run headlessly. All they need is Vim or Neovim.
 
-To run the tests: `bundle exec parallel_rspec spec`
+```
+bin/test                  # run everything with vim
+TEST_VIM=nvim bin/test    # run everything with Neovim
+bin/test syntax/sigil     # run tests whose "file function" name matches a Vim pattern
+bin/test 'with_test.vim Test_case_4$'  # run a single test
+```
+
+Tests are `Test_*` functions in `test/**/*_test.vim`, using the assertions in `test/helpers.vim`. Rename a function to `Xtest_*` to skip it.
 
 ### Developing in Docker
 
