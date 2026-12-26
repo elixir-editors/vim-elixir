@@ -3,7 +3,10 @@ name: Tests
 on:
   push:
     branches: [master]
-  pull_request:
+  # Unlike pull_request, this runs for first-time contributors without waiting for
+  # approval. It runs their code with this repository's token, so never give this
+  # workflow secrets, write permissions or a cache
+  pull_request_target:
 
 permissions:
   contents: read
@@ -23,6 +26,11 @@ jobs:
             package: neovim
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The pull request's code. Empty on a push, meaning the pushed commit
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+          persist-credentials: false
       - name: Install ${{ matrix.editor }}
         run: sudo apt-get update && sudo apt-get install -y ${{ matrix.package }}
       - name: Show version
@@ -36,6 +44,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The pull request's code. Empty on a push, meaning the pushed commit
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+          persist-credentials: false
       - uses: erlef/setup-beam@v1
         with:
           otp-version: "29"
