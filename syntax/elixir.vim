@@ -16,7 +16,8 @@ syn cluster elixirDeclaration contains=elixirFunctionDeclaration,elixirPrivateFu
 syn match elixirComment '#.*' contains=elixirTodo,@Spell
 syn keyword elixirTodo FIXME NOTE TODO OPTIMIZE XXX HACK contained
 
-syn match elixirId '\<[_a-zA-Z]\w*[!?]\?\>' contains=elixirUnusedVariable
+" A suffix ! can precede a word. Stop before != and !== even if ! is a keyword character.
+syn match elixirId '\<[_a-zA-Z]\w*\%(\ze!=\|!\|[?]\?\>\)' contains=elixirUnusedVariable
 
 syn match elixirKeyword '\(\.\)\@<!\<\(for\|case\|when\|with\|cond\|if\|unless\|try\|receive\|after\|raise\|rescue\|catch\|else\|quote\|unquote\|super\|unquote_splicing\)\>:\@!'
 
