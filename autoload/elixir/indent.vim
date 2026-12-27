@@ -174,19 +174,73 @@ function! s:nested_argument_offset(text)
   return strlen(call)
 endfunction
 
-" The indent that a `do` block opened on this line is relative to. For a line
-" like `}) do` that is the line which opened the bracket
+" The indent that a block opened on this line is relative to. For a line like
+" `}) do` that is the line which opened the bracket
 function! s:block_indent(lnum)
+  let curs = getpos('.')
+  let call_lnum = s:call_of_block(a:lnum)
+  let indent = indent(call_lnum ? call_lnum : s:bracket_start(a:lnum))
+  call setpos('.', curs)
+  return indent
+endfunction
+
+" The line opening the bracket that `lnum` starts by closing, or `lnum` itself
+function! s:bracket_start(lnum)
   let col = match(getline(a:lnum), '^\s*\zs[\]})]') + 1
   if col == 0
-    return indent(a:lnum)
+    return a:lnum
   endif
 
-  let curs = getpos('.')
   call cursor(a:lnum, col)
-  let [open_lnum, _] = searchpairpos('[\[{(]', '', '[\]})]', 'bnW', 'elixir#indent#searchpair_back_skip()')
-  call setpos('.', curs)
-  return open_lnum ? indent(open_lnum) : indent(a:lnum)
+  let open_lnum = searchpair('[\[{(]', '', '[\]})]', 'bnW', 'elixir#indent#searchpair_back_skip()')
+  return open_lnum ? open_lnum : a:lnum
+endfunction
+
+" The arguments of a call without parentheses can span several lines before its
+" `do`:
+"
+"   test "name",                 defp name(arg)
+"        %{conn: conn} do             when arg > 0 do
+"     body                         body
+"   end                          end
+"
+" Returns the line where the call that owns the `do` at the end of `lnum`
+" starts, or 0 if that is not on an earlier line
+function! s:call_of_block(lnum)
+  let text = getline(a:lnum)
+  if !s:_ends_with(text, s:keyword('do'), a:lnum)
+    return 0
+  endif
+
+  let continued = '\%(,\|' . s:binary_operator . '\|' . s:keyword('and\|or\|in\|when') . '\)'
+  " A name and its first argument, unlike `name = value` or `name ++ value`
+  let operator = '\%([-+*/=<>|&!.^~\\:]\+\|\%(not\s\+\)\=in\|and\|or\|when\)\%(\s\|$\)'
+  let call = '^\s*\C[a-z_]\w*[?!]\=\s\+\%(' . operator . '\)\@!\S'
+
+  let call_lnum = 0
+  let lnum = a:lnum
+  while a:lnum - lnum < g:elixir_indent_max_lookbehind
+    let prev_lnum = s:bracket_start(lnum)
+    if prev_lnum == lnum
+      let prev_lnum = prevnonblank(lnum - 1)
+      if !s:_starts_with(getline(lnum), s:keyword('when'), lnum)
+            \ && !s:_ends_with(getline(prev_lnum), continued, prev_lnum)
+        break
+      endif
+    endif
+    let lnum = prev_lnum
+    if getline(lnum) =~ call
+      let call_lnum = lnum
+    endif
+  endwhile
+  if call_lnum == 0
+    return 0
+  endif
+
+  " In a bracket that is still open, the lines above can be other elements
+  call cursor(a:lnum, match(text, '\C\<do\s*$') + 1)
+  let in_bracket = searchpair('[\[{(]', '', '[\]})]', 'bnW', 'elixir#indent#searchpair_back_skip()', call_lnum)
+  return in_bracket ? 0 : call_lnum
 endfunction
 
 " DRY up regex for keywords that 1) makes sure we only look at complete words

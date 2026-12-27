@@ -64,6 +64,15 @@ function! s:Typed(ext, lines) abort
   return getline(1, '$')
 endfunction
 
+" Indenting from line lnum on with = must leave the code unchanged. For code whose
+" first lines are not indented like mix format yet
+function! AssertReindentFrom(ext, lines, lnum) abort
+  call s:Open(a:ext, a:lines)
+  exe 'silent normal! ' . a:lnum . 'G=G'
+  call s:CheckForErrors()
+  call s:ReportBuffer('reindented with = from line ' . a:lnum, a:lines, getline(1, '$'))
+endfunction
+
 " Indenting already indented code with = must leave it unchanged
 function! AssertReindent(ext, lines) abort
   call s:ReportBuffer('reindented with =', a:lines, s:Reindented(a:ext, a:lines))
