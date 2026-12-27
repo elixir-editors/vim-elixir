@@ -74,3 +74,27 @@ function! Test_case_6() abort
   END
   call AssertIndent('ex', code)
 endfunction
+
+function! Test_sigil_closing_slash_does_not_continue_the_line() abort
+  let code =<< trim END
+    assert response =~ ~r/foo/
+    assert response =~ "bar"
+  END
+  call AssertIndent('ex', code)
+endfunction
+
+function! Test_trailing_division_continues_the_line() abort
+  let code =<< trim END
+    total /
+      count
+  END
+  call AssertIndent('ex', code)
+endfunction
+
+function! Test_opening_sigil_slash_keeps_the_continuation_indent() abort
+  let code =<< trim END
+    ~r/
+      foo/
+  END
+  call AssertIndent('ex', code)
+endfunction

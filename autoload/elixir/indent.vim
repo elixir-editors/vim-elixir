@@ -105,15 +105,16 @@ endfunction
 " expression and is not a string or comment
 function! s:_ends_with(text, expr, lnum)
   let pos = match(a:text, a:expr.'\s*$')
-  if pos == -1
+  if pos == -1 || s:is_string_or_comment(a:lnum, pos + 1)
     return 0
-  else
-    if s:is_string_or_comment(a:lnum, pos + 1)
-      return 0
-    else
-      return 1
-    end
-  end
+  endif
+
+  if a:text[pos] ==# '/' && s:syntax_name(a:lnum, pos + 1) ==# 'elixirSigilDelimiter'
+    " A closing slash ends the expression. Only an opening delimiter still
+    " has the sigil region directly beneath it on the syntax stack.
+    return get(synstack(a:lnum, pos + 1), -2, 0) == hlID('elixirSigil')
+  endif
+  return 1
 endfunction
 
 " Returns 0 or 1 based on whether or not the given line number and column
