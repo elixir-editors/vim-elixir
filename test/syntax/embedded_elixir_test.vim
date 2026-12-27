@@ -17,6 +17,21 @@ function! Test_expression() abort
   call AssertSyntax('eex', code2, 'eelixirExpression', 'end')
 endfunction
 
+" https://github.com/elixir-editors/vim-elixir/issues/322
+function! Test_end_in_a_separate_tag() abort
+  let code =<< trim END
+    <div>
+      <% if @works do %>
+      <% end %>
+    </div>
+  END
+  call AssertSyntax('html.eex', code, 'elixirKeyword', 'end')
+  call AssertSyntax('leex', code, 'elixirKeyword', 'end')
+  call AssertSyntax('heex', code, 'elixirKeyword', 'end')
+  call AssertSyntax('eex', ['<% :end %>'], 'elixirAtom', 'end')
+  call AssertSyntax('eex', ['<%= if true do :ok end %>'], 'elixirBlockDefinition', 'end')
+endfunction
+
 function! Test_quote() abort
   let code =<< trim END
     <%% def f %>
