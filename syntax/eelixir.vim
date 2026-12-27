@@ -54,6 +54,10 @@ endif
 
 syn include @elixirTop syntax/elixir.vim
 
+" A block opened in another tag ends its syntax region at %>, so its
+" closing end needs a separate match inside <% end %>.
+syn match elixirKeyword '\C\%(<%\_s*\)\@<=end\ze\_s*%>' contained
+
 syn cluster eelixirRegions contains=eelixirBlock,surfaceExpression,eelixirExpression,eelixirComment
 
 exe 'syn region  eelixirExpression matchgroup=eelixirDelimiter start="<%"  end="%\@<!%>" contains=@elixirTop  containedin=ALLBUT,@eelixirRegions keepend'
