@@ -139,3 +139,107 @@ function! Test_case_12() abort
   END
   call AssertIndent('ex', code)
 endfunction
+
+function! Test_do_after_argument_on_next_line() abort
+  let code =<< trim END
+    describe "sessions" do
+      test "keeps the user signed in after the password was changed in another browser window",
+           %{conn: conn, user: user} do
+        conn = get(conn, "/")
+
+        assert html_response(conn, 200)
+        assert current_user(conn) == user
+      end
+
+      test "another one" do
+        :ok
+      end
+    end
+  END
+  call AssertIndent('ex', code)
+endfunction
+
+function! Test_do_after_multiline_map() abort
+  let code =<< trim END
+    test "keeps the user signed in after the password was changed in another browser window",
+         %{
+           conn: conn,
+           user: user
+         } do
+      conn = get(conn, "/")
+      assert current_user(conn) == user
+    end
+  END
+  call AssertIndent('ex', code)
+endfunction
+
+function! Test_do_after_guard() abort
+  let code =<< trim END
+    defp request(method, url, headers, body, options)
+         when is_binary(url) and is_list(headers) do
+      headers = normalize(headers)
+
+      send_request(method, url, headers, body, options)
+    end
+  END
+  call AssertReindentFrom('ex', code, 3)
+endfunction
+
+function! Test_do_after_guard_of_multiline_head() abort
+  let code =<< trim END
+    defp request(
+           method,
+           url
+         )
+         when is_atom(method) do
+      request(method, url, [], "", [])
+    end
+  END
+  call AssertReindentFrom('ex', code, 6)
+endfunction
+
+function! Test_do_after_generators() abort
+  let code =<< trim END
+    for {name, value} <-
+          Application.get_all_env(:my_app),
+        is_binary(value),
+        value != "" do
+      name = to_string(name)
+      {name, value}
+    end
+  END
+  call AssertReindentFrom('ex', code, 5)
+endfunction
+
+" The `do` of these belongs to the `for`, not to the line above it
+function! Test_do_after_assignment() abort
+  let code =<< trim END
+    workers =
+      for name <- names do
+        worker(name)
+      end
+  END
+  call AssertIndent('ex', code)
+endfunction
+
+function! Test_do_in_list() abort
+  let code =<< trim END
+    children = [
+      Repo,
+      for name <- names do
+        worker(name)
+      end
+  END
+  call AssertIndent('ex', code)
+endfunction
+
+function! Test_do_in_arguments() abort
+  " mix format: skip (mix would move the first argument to its own line)
+  let code =<< trim END
+    start_all(supervisor,
+      for name <- names do
+        worker(name)
+      end
+  END
+  call AssertIndent('ex', code)
+endfunction

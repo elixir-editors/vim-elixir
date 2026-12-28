@@ -10,6 +10,9 @@ endfunction
 function! AssertReindent(ext, lines) abort
 endfunction
 
+function! AssertReindentFrom(ext, lines, lnum) abort
+endfunction
+
 function! AssertIndentTime(ext, lines, lnum, limit) abort
 endfunction
 
